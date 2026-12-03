@@ -15,9 +15,9 @@ def calculate_score(pred_location, gt_location, id_symmetry, id_obj, pred_id_obj
     angle_err = torch.rad2deg(torch.arccos(cosine_sim.clamp(min=-1, max=1)))
 
     # for symmetry
-    gt_location_opposite = gt_location
+    gt_location_opposite = gt_location.clone()  # clone: the in-place flip below must not modify gt_location
     gt_location_opposite[:, :2] *= -1  # rotation 180 in Z axis
-    cosine_sim_sym = F.cosine_similarity(gt_location_opposite, gt_location_opposite)
+    cosine_sim_sym = F.cosine_similarity(pred_location, gt_location_opposite)  # compare the prediction with the flipped GT
     angle_err_sym = torch.rad2deg(torch.arccos(cosine_sim_sym.clamp(min=-1, max=1)))
     angle_err[id_symmetry == 1] = torch.minimum(angle_err[id_symmetry == 1], angle_err_sym[id_symmetry == 1])
 

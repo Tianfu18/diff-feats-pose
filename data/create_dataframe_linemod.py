@@ -25,11 +25,14 @@ def search_nearest_neighbors(idx_obj, dataset, config, crop_dir):
     if dataset == "LINEMOD":
         obj_name = inout.LINEMOD_names[idx_obj]
         id_obj = int(inout.LINEMOD_real_ids[idx_obj])
+        id_symmetry = inout.list_id_symmetry[idx_obj]
         dataset_path = os.path.join("LINEMOD/objects", obj_name, "rgb/")
         num_real_frames = len(glob.glob(os.path.join(config.root_path, "linemod", dataset_path, "*.jpg")))
     else:
         id_obj = int(inout.occlusion_real_ids[idx_obj])
         obj_name = inout.occlusion_LINEMOD_names[idx_obj]
+        # list_id_symmetry follows the 13-object LINEMOD order; map the Occlusion-LINEMOD index into it
+        id_symmetry = inout.list_id_symmetry[inout.process_occlusion_real_ids[idx_obj]]
         dataset_path = os.path.join("occlusionLINEMOD/RGB-D/rgb_noseg/")
         num_real_frames = len(glob.glob(os.path.join(config.root_path, "linemod", dataset_path, "*.png")))
     test_template_dir = os.path.join("templatesLINEMOD", "test", obj_name)
@@ -44,12 +47,12 @@ def search_nearest_neighbors(idx_obj, dataset, config, crop_dir):
             pose = utils.opencv2opengl(pose)
             idx_test_template, test_error = find_best_template(query_pose=np.copy(pose),
                                                                template_poses=np.copy(test_template_poses),
-                                                               id_symmetry=inout.list_id_symmetry[idx_obj],
+                                                               id_symmetry=id_symmetry,
                                                                base_on_angle=False)
 
             idx_train_template, train_error = find_best_template(query_pose=np.copy(pose),
                                                                  template_poses=np.copy(train_template_poses),
-                                                                 id_symmetry=inout.list_id_symmetry[idx_obj],
+                                                                 id_symmetry=id_symmetry,
                                                                  base_on_angle=False)
 
             real_path = os.path.join(obj_name, "{:06d}.png".format(id_frame))
@@ -61,7 +64,7 @@ def search_nearest_neighbors(idx_obj, dataset, config, crop_dir):
             train_template_path = os.path.join(train_template_dir, "{:06d}.png".format(idx_train_template))
             train_template_location = train_template_poses[idx_train_template, 2, :3].tolist()
 
-            row = [id_obj, inout.list_id_symmetry[idx_obj],
+            row = [id_obj, id_symmetry,
                    real_path, real_location,
                    test_template_path, test_template_location, test_error,
                    train_template_path, train_template_location, train_error]
