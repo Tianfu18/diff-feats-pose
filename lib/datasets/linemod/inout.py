@@ -11,7 +11,7 @@ LINEMOD_names = np.asarray(['ape', 'benchvise', 'cam', 'can', 'cat',
                             'iron', 'lamp', 'phone'])
 LINEMOD_real_ids = np.asarray([0, 1, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14])
 list_id_symmetry = [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0]
-list_all_id_symmetry = [0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0]
+list_all_id_symmetry = [0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0]  # indexed by real id: 9 = eggbox, 10 = glue; 8 = duck is not symmetric
 LINEMOD_name_to_real_id = {'ape': 0,
                            'benchvise': 1,
                            'cam': 3,
